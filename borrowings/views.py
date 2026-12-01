@@ -3,11 +3,11 @@ from rest_framework import viewsets, permissions, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
-from books.models import Book
 from .models import Borrowing
 from .serializers import BorrowingListSerializer, BorrowingDetailSerializer, BorrowingCreateSerializer
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.filters import OrderingFilter
+from library_service.telegram_bot import send_telegram_message
 
 
 class BorrowingViewSet(viewsets.ModelViewSet):
@@ -58,6 +58,20 @@ class BorrowingViewSet(viewsets.ModelViewSet):
                 queryset = queryset.filter(actual_return_date__isnull=False)
 
         return queryset
+
+    def perform_create(self, serializer):
+        borrowing = serializer.save()
+
+        #telegram message
+        message = (
+            f"<b>New Borrowing Created!</b>\n\n"
+            f"<b>User:</b> {borrowing.user.email}\n"
+            f"<b>Book:</b> {borrowing.book.title} by {borrowing.book.author}\n"
+            f"<b>Expected Return:</b> {borrowing.expected_return_date}"
+        )
+
+        #send telegram message
+        send_telegram_message(message)
 
     @action(detail=True, methods=["post"], url_path="return")
     def return_borrowing(self, request, pk=None):
