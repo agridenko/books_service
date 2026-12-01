@@ -62,7 +62,7 @@ class BorrowingViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         borrowing = serializer.save()
 
-        #telegram message
+        # telegram message
         message = (
             f"<b>New Borrowing Created!</b>\n\n"
             f"<b>User:</b> {borrowing.user.email}\n"
@@ -70,7 +70,7 @@ class BorrowingViewSet(viewsets.ModelViewSet):
             f"<b>Expected Return:</b> {borrowing.expected_return_date}"
         )
 
-        #send telegram message
+        # send telegram message
         send_telegram_message(message)
 
     @action(detail=True, methods=["post"], url_path="return")
