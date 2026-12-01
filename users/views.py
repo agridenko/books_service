@@ -1,8 +1,7 @@
-from rest_framework import viewsets, generics, permissions, status
-from rest_framework.decorators import action
-from rest_framework.response import Response
 from django.contrib.auth import get_user_model
-from .serializers import UserSerializer, UserRegistrationSerializer
+from rest_framework import generics, permissions
+
+from .serializers import UserRegistrationSerializer, UserSerializer
 
 User = get_user_model()
 

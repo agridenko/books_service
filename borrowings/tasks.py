@@ -1,6 +1,8 @@
 from django.utils import timezone
-from .models import Borrowing
+
 from library_service.telegram_bot import send_telegram_message
+
+from .models import Borrowing
 
 
 def check_overdue_borrowings():

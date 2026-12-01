@@ -1,8 +1,9 @@
-from rest_framework import serializers
 from django.utils import timezone
-from .models import Borrowing
-from books.models import Book
+from rest_framework import serializers
+
 from books.serializers import BookSerializer
+
+from .models import Borrowing
 
 
 class BorrowingListSerializer(serializers.ModelSerializer):
