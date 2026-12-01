@@ -25,10 +25,14 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = "django-insecure-gs&ou-e%@0&hv09zo42br_mgio8d*g6gxj)38jryq@3p^-=wa$"
+# SECRET_KEY = "django-insecure-gs&ou-e%@0&hv09zo42br_mgio8d*g6gxj)38jryq@3p^-=wa$"
+SECRET_KEY = os.getenv(
+    "SECRET_KEY",
+    "django-insecure-gs&ou-e%@0&hv09zo42br_mgio8d*g6gxj)38jryq@3p^-=wa$"
+)
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.getenv("DEBUG", True)
 
 ALLOWED_HOSTS = []
 
@@ -87,8 +91,12 @@ WSGI_APPLICATION = "library_service.wsgi.application"
 
 DATABASES = {
     "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": os.getenv("POSTGRES_DB", "library_db"),
+        "USER": os.getenv("POSTGRES_USER", "library_user"),
+        "PASSWORD": os.getenv("POSTGRES_PASSWORD", "library_password"),
+        "HOST": os.getenv("POSTGRES_HOST", "localhost"),
+        "PORT": os.getenv("POSTGRES_PORT", "5432"),
     }
 }
 
@@ -191,8 +199,8 @@ Q_CLUSTER = {
     "retry": 120,
     "queue_limit": 50,
     "bulk": 10,
-    "orm": "default",  # We use Django ORM as a broker (no Redis required to get started)
     "catch_up": False,
+    "redis": os.getenv("REDIS_URL", "redis://localhost:6379/0"),
 }
 
 SPECTACULAR_SETTINGS = {
