@@ -31,7 +31,7 @@ class UserRegistrationSerializer(serializers.ModelSerializer):
             "first_name",
             "last_name",
             "password",
-            "password_confirm"
+            "password_confirm",
         )
         read_only_fields = ("id",)
 

@@ -34,10 +34,7 @@ class TestUserEndpoints:
 
     def test_obtain_token(self, api_client, regular_user):
         """JWT Token Retrieval Test"""
-        data = {
-            "email": "user@test.com",
-            "password": "testpass123"
-        }
+        data = {"email": "user@test.com", "password": "testpass123"}
         response = api_client.post("/api/users/token/", data)
         assert response.status_code == status.HTTP_200_OK
         assert "access" in response.data
@@ -45,10 +42,7 @@ class TestUserEndpoints:
 
     def test_obtain_token_invalid_credentials(self, api_client, regular_user):
         """Test for obtaining a token with an incorrect password"""
-        data = {
-            "email": "user@test.com",
-            "password": "wrongpassword"
-        }
+        data = {"email": "user@test.com", "password": "wrongpassword"}
         response = api_client.post("/api/users/token/", data)
         assert response.status_code == status.HTTP_401_UNAUTHORIZED
 

@@ -13,11 +13,7 @@ def send_telegram_message(text: str) -> dict | None:
 
     url = f"https://api.telegram.org/bot{token}/sendMessage"
 
-    payload = {
-        "chat_id": chat_id,
-        "text": text,
-        "parse_mode": "HTML"
-    }
+    payload = {"chat_id": chat_id, "text": text, "parse_mode": "HTML"}
 
     try:
         response = requests.post(url, data=payload, timeout=5)

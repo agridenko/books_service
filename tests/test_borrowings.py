@@ -11,7 +11,9 @@ class TestBorrowingEndpoints:
         api_client.force_authenticate(user=regular_user)
         data = {
             "book": book.id,
-            "expected_return_date": str(timezone.now().date() + timezone.timedelta(days=7)),
+            "expected_return_date": str(
+                timezone.now().date() + timezone.timedelta(days=7)
+            ),
         }
         response = api_client.post("/api/borrowings/", data)
         assert response.status_code == status.HTTP_201_CREATED
@@ -28,21 +30,27 @@ class TestBorrowingEndpoints:
         api_client.force_authenticate(user=regular_user)
         data = {
             "book": book.id,
-            "expected_return_date": str(timezone.now().date() + timezone.timedelta(days=7)),
+            "expected_return_date": str(
+                timezone.now().date() + timezone.timedelta(days=7)
+            ),
         }
         response = api_client.post("/api/borrowings/", data)
         assert response.status_code == status.HTTP_400_BAD_REQUEST
 
-    def test_list_borrowings_regular_user(self, api_client, regular_user, admin_user, book):
+    def test_list_borrowings_regular_user(
+        self, api_client, regular_user, admin_user, book
+    ):
         """Filtering test: a regular user sees only their own loans"""
         # Creating a loan for an admin and for a regular user
         Borrowing.objects.create(
-            user=admin_user, book=book,
-            expected_return_date=timezone.now().date() + timezone.timedelta(days=7)
+            user=admin_user,
+            book=book,
+            expected_return_date=timezone.now().date() + timezone.timedelta(days=7),
         )
         Borrowing.objects.create(
-            user=regular_user, book=book,
-            expected_return_date=timezone.now().date() + timezone.timedelta(days=7)
+            user=regular_user,
+            book=book,
+            expected_return_date=timezone.now().date() + timezone.timedelta(days=7),
         )
 
         api_client.force_authenticate(user=regular_user)
@@ -58,8 +66,9 @@ class TestBorrowingEndpoints:
 
         # Creating a loan
         borrowing = Borrowing.objects.create(
-            user=regular_user, book=book,
-            expected_return_date=timezone.now().date() + timezone.timedelta(days=7)
+            user=regular_user,
+            book=book,
+            expected_return_date=timezone.now().date() + timezone.timedelta(days=7),
         )
         book.inventory -= 1
         book.save()
@@ -79,9 +88,10 @@ class TestBorrowingEndpoints:
         api_client.force_authenticate(user=regular_user)
 
         borrowing = Borrowing.objects.create(
-            user=regular_user, book=book,
+            user=regular_user,
+            book=book,
             expected_return_date=timezone.now().date() + timezone.timedelta(days=7),
-            actual_return_date=timezone.now().date()
+            actual_return_date=timezone.now().date(),
         )
 
         response = api_client.post(f"/api/borrowings/{borrowing.id}/return/")

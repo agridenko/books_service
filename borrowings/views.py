@@ -4,7 +4,11 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 
 from .models import Borrowing
-from .serializers import BorrowingListSerializer, BorrowingDetailSerializer, BorrowingCreateSerializer
+from .serializers import (
+    BorrowingListSerializer,
+    BorrowingDetailSerializer,
+    BorrowingCreateSerializer,
+)
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.filters import OrderingFilter
 from library_service.telegram_bot import send_telegram_message
@@ -17,6 +21,7 @@ class BorrowingViewSet(viewsets.ModelViewSet):
     - Non-admin users can see only their own loans
     - Admin users can see all loans
     """
+
     queryset = Borrowing.objects.all()
     permission_classes = (permissions.IsAuthenticated,)
     filter_backends = [DjangoFilterBackend, OrderingFilter]
@@ -91,7 +96,4 @@ class BorrowingViewSet(viewsets.ModelViewSet):
         book.save()
 
         serializer = self.get_serializer(borrowing)
-        return Response(
-            serializer.data,
-            status=status.HTTP_200_OK
-        )
+        return Response(serializer.data, status=status.HTTP_200_OK)
