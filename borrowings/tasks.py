@@ -1,6 +1,8 @@
 from django.utils import timezone
-from .models import Borrowing
+
 from library_service.telegram_bot import send_telegram_message
+
+from .models import Borrowing
 
 
 def check_overdue_borrowings():
@@ -14,8 +16,7 @@ def check_overdue_borrowings():
 
     # Filtering out overdue loans
     overdue_borrowings = Borrowing.objects.filter(
-        expected_return_date__lte=today,
-        actual_return_date__isnull=True
+        expected_return_date__lte=today, actual_return_date__isnull=True
     ).select_related("book", "user")
 
     if not overdue_borrowings.exists():

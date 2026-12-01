@@ -1,12 +1,14 @@
-from rest_framework import serializers
 from django.utils import timezone
-from .models import Borrowing
-from books.models import Book
+from rest_framework import serializers
+
 from books.serializers import BookSerializer
+
+from .models import Borrowing
 
 
 class BorrowingListSerializer(serializers.ModelSerializer):
     """Serializer for a list of loans with detailed information about the book"""
+
     book = BookSerializer(read_only=True)
     is_active = serializers.BooleanField(read_only=True)
 
@@ -24,6 +26,7 @@ class BorrowingListSerializer(serializers.ModelSerializer):
 
 class BorrowingDetailSerializer(serializers.ModelSerializer):
     """Serializer for the loan detail view"""
+
     book = BookSerializer(read_only=True)
     is_active = serializers.BooleanField(read_only=True)
 
@@ -45,12 +48,7 @@ class BorrowingCreateSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Borrowing
-        fields = (
-            "id",
-            "borrow_date",
-            "expected_return_date",
-            "book"
-        )
+        fields = ("id", "borrow_date", "expected_return_date", "book")
         read_only_fields = ("id", "borrow_date")
 
     def validate_book(self, value):
@@ -81,7 +79,7 @@ class BorrowingCreateSerializer(serializers.ModelSerializer):
         borrowing = Borrowing.objects.create(
             book=book,
             expected_return_date=validated_data["expected_return_date"],
-            user=self.context["request"].user
+            user=self.context["request"].user,
         )
 
         return borrowing

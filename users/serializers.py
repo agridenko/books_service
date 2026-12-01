@@ -1,5 +1,5 @@
-from rest_framework import serializers
 from django.contrib.auth import get_user_model
+from rest_framework import serializers
 from rest_framework.validators import UniqueValidator
 
 User = get_user_model()
@@ -31,7 +31,7 @@ class UserRegistrationSerializer(serializers.ModelSerializer):
             "first_name",
             "last_name",
             "password",
-            "password_confirm"
+            "password_confirm",
         )
         read_only_fields = ("id",)
 

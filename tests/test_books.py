@@ -1,7 +1,8 @@
 import pytest
 from django.contrib.auth import get_user_model
-from rest_framework.test import APIClient
 from rest_framework import status
+from rest_framework.test import APIClient
+
 from books.models import Book
 
 User = get_user_model()

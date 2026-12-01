@@ -1,7 +1,6 @@
-from django.db import models
 from django.conf import settings
 from django.core.exceptions import ValidationError
-from django.utils import timezone
+from django.db import models
 
 
 class Borrowing(models.Model):
@@ -9,14 +8,10 @@ class Borrowing(models.Model):
     expected_return_date = models.DateField()
     actual_return_date = models.DateField(null=True, blank=True)
     book = models.ForeignKey(
-        "books.Book",
-        on_delete=models.CASCADE,
-        related_name="borrowings"
+        "books.Book", on_delete=models.CASCADE, related_name="borrowings"
     )
     user = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
-        related_name="borrowings"
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="borrowings"
     )
 
     class Meta:
@@ -27,13 +22,17 @@ class Borrowing(models.Model):
         if self.expected_return_date and self.borrow_date:
             if self.expected_return_date < self.borrow_date:
                 raise ValidationError(
-                    {"expected_return_date": "Expected return date cannot be earlier than borrow date."}
+                    {
+                        "expected_return_date": "Expected return date cannot be earlier than borrow date."
+                    }
                 )
 
         if self.actual_return_date and self.borrow_date:
             if self.actual_return_date < self.borrow_date:
                 raise ValidationError(
-                    {"actual_return_date": "Actual return date cannot be earlier than borrow date."}
+                    {
+                        "actual_return_date": "Actual return date cannot be earlier than borrow date."
+                    }
                 )
 
     def save(self, *args, **kwargs):
