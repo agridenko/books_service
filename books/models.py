@@ -1,3 +1,4 @@
+from django.core.validators import MinValueValidator
 from django.db import models
 
 
@@ -12,7 +13,11 @@ class Book(models.Model):
         max_length=4, choices=CoverChoice.choices, default=CoverChoice.SOFT
     )
     inventory = models.PositiveIntegerField()
-    daily_fee = models.DecimalField(max_digits=6, decimal_places=2)
+    daily_fee = models.DecimalField(
+        max_digits=6,
+        decimal_places=2,
+        validators=[MinValueValidator(0)],
+    )
 
     class Meta:
         ordering = ["title"]

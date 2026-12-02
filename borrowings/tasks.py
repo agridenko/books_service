@@ -1,8 +1,29 @@
 from django.utils import timezone
+from django_q.tasks import async_task
 
 from library_service.telegram_bot import send_telegram_message
 
 from .models import Borrowing
+
+
+def send_new_borrowing_notification(borrowing_id):
+    async_task(
+        "borrowings.tasks._send_new_borrowing_notification",
+        borrowing_id,
+    )
+
+
+def _send_new_borrowing_notification(borrowing_id):
+    borrowing = Borrowing.objects.select_related("book", "user").get(pk=borrowing_id)
+
+    message = (
+        f"<b>New Borrowing Created!</b>\n\n"
+        f"<b>User:</b> {borrowing.user.email}\n"
+        f"<b>Book:</b> {borrowing.book.title} by {borrowing.book.author}\n"
+        f"<b>Expected Return:</b> {borrowing.expected_return_date}"
+    )
+
+    send_telegram_message(message)
 
 
 def check_overdue_borrowings():
