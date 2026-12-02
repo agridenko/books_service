@@ -1,6 +1,8 @@
+from django.db import transaction
 from django.utils import timezone
 from rest_framework import serializers
 
+from books.models import Book
 from books.serializers import BookSerializer
 
 from .models import Borrowing
@@ -68,18 +70,25 @@ class BorrowingCreateSerializer(serializers.ModelSerializer):
         return value
 
     def create(self, validated_data):
-        """Create a loan and reduce the book inventory."""
-        book = validated_data["book"]
+        """Create a loan and reduce the book inventory atomically."""
+        with transaction.atomic():
+            book = Book.objects.select_for_update().get(pk=validated_data["book"].pk)
 
-        # Reduce inventory by 1
-        book.inventory -= 1
-        book.save()
+            if book.inventory <= 0:
+                raise serializers.ValidationError(
+                    {
+                        "book": "This book is not available for borrowing "
+                        "(inventory is 0)."
+                    }
+                )
 
-        # Creating a loan
-        borrowing = Borrowing.objects.create(
-            book=book,
-            expected_return_date=validated_data["expected_return_date"],
-            user=self.context["request"].user,
-        )
+            book.inventory -= 1
+            book.save(update_fields=["inventory"])
+
+            borrowing = Borrowing.objects.create(
+                book=book,
+                expected_return_date=validated_data["expected_return_date"],
+                user=self.context["request"].user,
+            )
 
         return borrowing

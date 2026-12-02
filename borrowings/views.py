@@ -1,3 +1,4 @@
+from django.db import transaction
 from django.utils import timezone
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import permissions, status, viewsets
@@ -5,14 +6,13 @@ from rest_framework.decorators import action
 from rest_framework.filters import OrderingFilter
 from rest_framework.response import Response
 
-from library_service.telegram_bot import send_telegram_message
-
 from .models import Borrowing
 from .serializers import (
     BorrowingCreateSerializer,
     BorrowingDetailSerializer,
     BorrowingListSerializer,
 )
+from .tasks import send_new_borrowing_notification
 
 
 class BorrowingViewSet(viewsets.ModelViewSet):
@@ -23,7 +23,7 @@ class BorrowingViewSet(viewsets.ModelViewSet):
     - Admin users can see all loans
     """
 
-    queryset = Borrowing.objects.all()
+    queryset = Borrowing.objects.select_related("book", "user")
     permission_classes = (permissions.IsAuthenticated,)
     filter_backends = [DjangoFilterBackend, OrderingFilter]
     filterset_fields = ["user", "actual_return_date"]
@@ -44,7 +44,7 @@ class BorrowingViewSet(viewsets.ModelViewSet):
         - is_active filter for active loans
         """
         user = self.request.user
-        queryset = Borrowing.objects.all()
+        queryset = Borrowing.objects.select_related("book", "user")
 
         # Non-admins see only their own loans.
         if not user.is_staff:
@@ -68,33 +68,29 @@ class BorrowingViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         borrowing = serializer.save()
 
-        # telegram message
-        message = (
-            f"<b>New Borrowing Created!</b>\n\n"
-            f"<b>User:</b> {borrowing.user.email}\n"
-            f"<b>Book:</b> {borrowing.book.title} by {borrowing.book.author}\n"
-            f"<b>Expected Return:</b> {borrowing.expected_return_date}"
-        )
-
-        # send telegram message
-        send_telegram_message(message)
+        transaction.on_commit(lambda: send_new_borrowing_notification(borrowing.id))
 
     @action(detail=True, methods=["post"], url_path="return")
     def return_borrowing(self, request, pk=None):
-        borrowing = self.get_object()
-
-        if borrowing.actual_return_date is not None:
-            return Response(
-                {"error": "Borrowing has already been returned"},
-                status=status.HTTP_400_BAD_REQUEST,
+        with transaction.atomic():
+            borrowing = (
+                Borrowing.objects.select_for_update()
+                .select_related("book", "user")
+                .get(pk=pk)
             )
 
-        borrowing.actual_return_date = timezone.now().date()
-        borrowing.save()
+            if borrowing.actual_return_date is not None:
+                return Response(
+                    {"error": "Borrowing has already been returned"},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
 
-        book = borrowing.book
-        book.inventory += 1
-        book.save()
+            borrowing.actual_return_date = timezone.now().date()
+            borrowing.save(update_fields=["actual_return_date"])
+
+            book = borrowing.book
+            book.inventory += 1
+            book.save(update_fields=["inventory"])
 
         serializer = self.get_serializer(borrowing)
         return Response(serializer.data, status=status.HTTP_200_OK)
