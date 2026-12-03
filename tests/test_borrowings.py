@@ -20,7 +20,7 @@ class TestBorrowingEndpoints:
         assert response.status_code == status.HTTP_201_CREATED
 
         book.refresh_from_db()
-        assert book.inventory == 4  # Було 5, стало 4
+        assert book.inventory == 4
         assert Borrowing.objects.count() == 1
 
     def test_create_borrowing_zero_inventory(self, api_client, regular_user, book):
@@ -98,3 +98,54 @@ class TestBorrowingEndpoints:
         response = api_client.post(f"/api/borrowings/{borrowing.id}/return/")
         assert response.status_code == status.HTTP_400_BAD_REQUEST
         assert "already been returned" in response.data["error"]
+
+    def test_regular_user_cannot_return_another_users_borrowing(
+        self, api_client, regular_user, admin_user, book
+    ):
+        """A regular user cannot return another user's borrowing."""
+        borrowing = Borrowing.objects.create(
+            user=admin_user,
+            book=book,
+            expected_return_date=timezone.now().date() + timezone.timedelta(days=7),
+        )
+
+        api_client.force_authenticate(user=regular_user)
+        response = api_client.post(f"/api/borrowings/{borrowing.id}/return/")
+
+        assert response.status_code == status.HTTP_404_NOT_FOUND
+
+        borrowing.refresh_from_db()
+        assert borrowing.actual_return_date is None
+
+    def test_return_non_existent_borrowing_returns_404(self, api_client, regular_user):
+        """Returning a non-existent borrowing returns 404."""
+        api_client.force_authenticate(user=regular_user)
+
+        response = api_client.post("/api/borrowings/999999/return/")
+
+        assert response.status_code == status.HTTP_404_NOT_FOUND
+
+    def test_return_borrowing_increases_inventory_once(
+        self, api_client, regular_user, book
+    ):
+        """Returning a borrowing updates actual_return_date and inventory atomically."""
+        borrowing = Borrowing.objects.create(
+            user=regular_user,
+            book=book,
+            expected_return_date=timezone.now().date() + timezone.timedelta(days=7),
+        )
+        book.inventory = 4
+        book.save(update_fields=["inventory"])
+
+        api_client.force_authenticate(user=regular_user)
+
+        first_response = api_client.post(f"/api/borrowings/{borrowing.id}/return/")
+        second_response = api_client.post(f"/api/borrowings/{borrowing.id}/return/")
+
+        book.refresh_from_db()
+        borrowing.refresh_from_db()
+
+        assert first_response.status_code == status.HTTP_200_OK
+        assert second_response.status_code == status.HTTP_400_BAD_REQUEST
+        assert borrowing.actual_return_date is not None
+        assert book.inventory == 5

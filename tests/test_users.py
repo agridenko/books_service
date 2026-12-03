@@ -7,6 +7,38 @@ User = get_user_model()
 
 @pytest.mark.django_db
 class TestUserEndpoints:
+    def test_duplicate_email_registration_fails(self, api_client, regular_user):
+        data = {
+            "email": regular_user.email,
+            "password": "testpass123",
+            "first_name": "Duplicate",
+            "last_name": "User",
+        }
+
+        response = api_client.post("/api/users/register/", data)
+
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+
+    def test_login_with_invalid_email_fails(self, api_client):
+        data = {
+            "email": "missing@test.com",
+            "password": "testpass123",
+        }
+
+        response = api_client.post("/api/users/token/", data)
+
+        assert response.status_code == status.HTTP_401_UNAUTHORIZED
+
+    def test_login_with_wrong_password_fails(self, api_client, regular_user):
+        data = {
+            "email": regular_user.email,
+            "password": "wrong-password",
+        }
+
+        response = api_client.post("/api/users/token/", data)
+
+        assert response.status_code == status.HTTP_401_UNAUTHORIZED
+
     def test_register_user(self, api_client):
         """Test of successful new user registration"""
         data = {

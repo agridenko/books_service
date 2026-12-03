@@ -32,7 +32,7 @@ SECRET_KEY = os.getenv(
 )
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.getenv("DEBUG", True)
+DEBUG = os.getenv("DEBUG", "False").lower() in ("1", "true", "yes", "on")
 
 ALLOWED_HOSTS = []
 
@@ -171,9 +171,7 @@ SIMPLE_JWT = {
     "JSON_ENCODER": None,
     "JWK_URL": None,
     "LEEWAY": 0,
-    # Changing the header from Authorization to Authorize
     "AUTH_HEADER_TYPES": ("Bearer",),
-    # "AUTH_HEADER_NAME": "HTTP_AUTHORIZE",  # The axis here can be changed to Authorize
     "USER_ID_FIELD": "id",
     "USER_ID_CLAIM": "user_id",
     "USER_AUTHENTICATION_RULE": "rest_framework_simplejwt.authentication.default_user_authentication_rule",
@@ -195,11 +193,17 @@ Q_CLUSTER = {
     "bulk": 10,
     "catch_up": False,
     "redis": os.getenv("REDIS_URL", "redis://localhost:6379/0"),
+    "schedule": [
+        {
+            "func": "borrowings.tasks.check_overdue_borrowings",
+            "schedule_type": "D",
+        },
+    ],
 }
 
 SPECTACULAR_SETTINGS = {
     "TITLE": "Library Service API",
-    "DESCRIPTION": "API для управління бібліотекою: книги, користувачі, позики, платежі та сповіщення",
+    "DESCRIPTION": "API for library management: books, users, loans, payments, and notifications",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
 }

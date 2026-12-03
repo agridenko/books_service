@@ -1,4 +1,5 @@
 from django.db import transaction
+from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import permissions, status, viewsets
@@ -73,10 +74,9 @@ class BorrowingViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=["post"], url_path="return")
     def return_borrowing(self, request, pk=None):
         with transaction.atomic():
-            borrowing = (
-                Borrowing.objects.select_for_update()
-                .select_related("book", "user")
-                .get(pk=pk)
+            borrowing = get_object_or_404(
+                self.get_queryset().select_for_update(),
+                pk=pk,
             )
 
             if borrowing.actual_return_date is not None:
