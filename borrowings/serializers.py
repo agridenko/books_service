@@ -4,8 +4,7 @@ from rest_framework import serializers
 
 from books.models import Book
 from books.serializers import BookSerializer
-
-from .models import Borrowing
+from borrowings.models import Borrowing
 
 
 class BorrowingListSerializer(serializers.ModelSerializer):

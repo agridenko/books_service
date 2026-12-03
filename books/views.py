@@ -1,7 +1,7 @@
 from rest_framework import permissions, viewsets
 
-from .models import Book
-from .serializers import BookSerializer
+from books.models import Book
+from books.serializers import BookSerializer
 
 
 class BookViewSet(viewsets.ModelViewSet):
