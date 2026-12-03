@@ -1,9 +1,8 @@
 from django.utils import timezone
 from django_q.tasks import async_task
 
+from borrowings.models import Borrowing
 from library_service.telegram_bot import send_telegram_message
-
-from .models import Borrowing
 
 
 def send_new_borrowing_notification(borrowing_id):

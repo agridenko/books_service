@@ -6,13 +6,13 @@ from rest_framework.decorators import action
 from rest_framework.filters import OrderingFilter
 from rest_framework.response import Response
 
-from .models import Borrowing
-from .serializers import (
+from borrowings.models import Borrowing
+from borrowings.serializers import (
     BorrowingCreateSerializer,
     BorrowingDetailSerializer,
     BorrowingListSerializer,
 )
-from .tasks import send_new_borrowing_notification
+from borrowings.tasks import send_new_borrowing_notification
 
 
 class BorrowingViewSet(viewsets.ModelViewSet):
