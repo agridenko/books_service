@@ -7,7 +7,7 @@ A comprehensive RESTful API for managing a library system, built with Django RES
 ## 🛠 Tech Stack
 
 - **Backend:** Python 3.12, Django 6.1, Django REST Framework
-- **Authentication:** JWT (SimpleJWT) with custom `Authorize` header
+- **Authentication:** JWT via SimpleJWT using the default `Authorization: Bearer <token>` header
 - **Database:** PostgreSQL
 - **Caching & Broker:** Redis
 - **Task Queue:** Django-Q2 (for scheduled tasks and background workers)
@@ -68,7 +68,7 @@ A comprehensive RESTful API for managing a library system, built with Django RES
     ```
 2. Install dependencies:
     ```bash
-    pip install -r requirements.txt
+    pip install -r requirements.txt -r requirements-dev.txt
     ```
 
 3. Set up your .env file (ensure POSTGRES_HOST=localhost and REDIS_URL=redis://localhost:6379/0).
@@ -91,7 +91,7 @@ A comprehensive RESTful API for managing a library system, built with Django RES
 
 # 🧪 Testing & Code Quality
 ### The project uses pytest for testing and pre-commit hooks for code quality.
-- Run all tests with coverage:
+- Run all tests with terminal coverage report:
     ```bash
     pytest --cov=books --cov=users --cov=borrowings --cov-report=term-missing
     ```
@@ -115,7 +115,7 @@ A comprehensive RESTful API for managing a library system, built with Django RES
 # 📋 Task Management
 
 ### This project was developed using Agile methodology. You can view the task board and progress here:
-👉 https://trello.com/invite/b/6b09d3530d32031c67df142e/ATTI42efd0da911876f1d99c1e16d69c2e6aA36B1B6E/моя-доска-trello
+👉 https://trello.com/invite/b/6b09d3530d32031c67df142e/ATTI42efd0da911876f1d99c1e16d69c2e6aA36B1B6E/books-service-projects
 
 # 👤 Author
 ## Oleksiy Hridenko
